@@ -13,10 +13,10 @@ roll = ctrl.Antecedent(np.arange(-60, 61, 1), 'roll')
 vel_rot_y = ctrl.Antecedent(np.arange(-250, 251, 1), 'ace_pitch')
 vel_rot_x = ctrl.Antecedent(np.arange(-250, 251, 1), 'ace_roll')
 
-piston_fl = ctrl.Consequent(np.arange(-100, 101, 1), 'piston_fl')
-piston_fr = ctrl.Consequent(np.arange(-100, 101, 1), 'piston_fr')
-piston_bl = ctrl.Consequent(np.arange(-100, 101, 1), 'piston_bl')
-piston_br = ctrl.Consequent(np.arange(-100, 101, 1), 'piston_br')
+piston_f = ctrl.Consequent(np.arange(-100, 101, 1), 'piston_f')
+piston_l = ctrl.Consequent(np.arange(-100, 101, 1), 'piston_l')
+piston_r = ctrl.Consequent(np.arange(-100, 101, 1), 'piston_r')
+piston_b = ctrl.Consequent(np.arange(-100, 101, 1), 'piston_b')
 
 
 # --- 2. Definição dos Conjuntos Fuzzy (Membership Functions) ---
@@ -56,7 +56,7 @@ vel_rot_x['zero'] = fuzz.trimf(vel_rot_x.universe, [-50, 0, 50])
 
 
 # Para as SAÍDAS dos Pistões
-for piston in [piston_fl, piston_fr, piston_bl, piston_br]:
+for piston in [piston_f, piston_l, piston_r, piston_b]:
     # Ação de diminuir o comprimento
     piston['diminuir'] = fuzz.trimf(piston.universe, [-100, -100, 0])
     # Ação de manter/pouca correção
@@ -69,66 +69,68 @@ for piston in [piston_fl, piston_fr, piston_bl, piston_br]:
 # Mapeamento de "subir/descer" para "aumentar/diminuir"
 subir = 'aumentar'
 descer = 'diminuir'
+manter = 'manter'
 
 # Definindo as ações para os pistões de forma reutilizável
-# Ação(pistão1, pistão2, pistão3, pistão4)
-A_12_S_34_D = (piston_fl[subir], piston_fr[subir], piston_bl[descer], piston_br[descer])
-A_34_S_12_D = (piston_fl[descer], piston_fr[descer], piston_bl[subir], piston_br[subir])
-A_24_S_13_D = (piston_fl[descer], piston_fr[subir], piston_bl[descer], piston_br[subir])
-A_13_S_24_D = (piston_fl[subir], piston_fr[descer], piston_bl[subir], piston_br[descer])
+# Layout: 1=f, 2=l, 3=r, 4=b
+# Ação(piston_f, piston_l, piston_r, piston_b)
+A_1S_4D = (piston_f[subir], piston_l[manter], piston_r[manter], piston_b[descer])
+A_4S_1D = (piston_f[descer], piston_l[manter], piston_r[manter], piston_b[subir])
+A_3S_2D = (piston_f[manter], piston_l[descer], piston_r[subir], piston_b[manter])
+A_2S_3D = (piston_f[manter], piston_l[subir], piston_r[descer], piston_b[manter])
 
-A_124_S_3_D = (piston_fl[subir], piston_fr[subir], piston_bl[descer], piston_br[subir])
-A_123_S_4_D = (piston_fl[subir], piston_fr[subir], piston_bl[subir], piston_br[descer])
-A_342_S_1_D = (piston_fl[descer], piston_fr[subir], piston_bl[subir], piston_br[subir])
-A_341_S_2_D = (piston_fl[subir], piston_fr[descer], piston_bl[subir], piston_br[subir])
+A_13S_24D = (piston_f[subir], piston_l[descer], piston_r[subir], piston_b[descer])
+A_12S_34D = (piston_f[subir], piston_l[subir], piston_r[descer], piston_b[descer])
+A_34S_12D = (piston_f[descer], piston_l[descer], piston_r[subir], piston_b[subir])
+A_24S_13D = (piston_f[descer], piston_l[subir], piston_r[descer], piston_b[subir])
 
 # Categoria 1: Um eixo (longe da posição)
 rules_cat1 = [
-    ctrl.Rule(pitch['Muito_Pos'], A_12_S_34_D),
-    ctrl.Rule(pitch['Muito_Neg'], A_34_S_12_D),
-    ctrl.Rule(roll['Muito_Pos'], A_24_S_13_D),
-    ctrl.Rule(roll['Muito_Neg'], A_13_S_24_D),
+    ctrl.Rule(pitch['Muito_Pos'], A_1S_4D),
+    ctrl.Rule(pitch['Muito_Neg'], A_4S_1D),
+    ctrl.Rule(roll['Muito_Pos'], A_3S_2D),
+    ctrl.Rule(roll['Muito_Neg'], A_2S_3D),
 ]
 
 # Categoria 2: Dois eixos (longe da posição)
 rules_cat2 = [
-    ctrl.Rule(pitch['Muito_Pos'] & roll['Muito_Pos'], A_124_S_3_D),
-    ctrl.Rule(pitch['Muito_Pos'] & roll['Muito_Neg'], A_123_S_4_D),
-    ctrl.Rule(pitch['Muito_Neg'] & roll['Muito_Pos'], A_342_S_1_D),
-    ctrl.Rule(pitch['Muito_Neg'] & roll['Muito_Neg'], A_341_S_2_D),
+    ctrl.Rule(pitch['Muito_Pos'] & roll['Muito_Pos'], A_13S_24D),
+    ctrl.Rule(pitch['Muito_Pos'] & roll['Muito_Neg'], A_12S_34D),
+    ctrl.Rule(pitch['Muito_Neg'] & roll['Muito_Pos'], A_34S_12D),
+    ctrl.Rule(pitch['Muito_Neg'] & roll['Muito_Neg'], A_24S_13D),
 ]
 
 # Categoria 3: Um eixo (próximo da posição)
 rules_cat3 = [
-    ctrl.Rule(pitch['Pouco_Pos'] & vel_rot_y['Pos'], A_12_S_34_D),
-    ctrl.Rule(pitch['Pouco_Neg'] & vel_rot_y['Neg'], A_34_S_12_D),
-    ctrl.Rule(roll['Pouco_Pos'] & vel_rot_x['Pos'], A_24_S_13_D),
-    ctrl.Rule(roll['Pouco_Neg'] & vel_rot_x['Neg'], A_13_S_24_D),
+    ctrl.Rule(pitch['Pouco_Pos'] & vel_rot_y['Pos'], A_1S_4D),
+    ctrl.Rule(pitch['Pouco_Neg'] & vel_rot_y['Neg'], A_4S_1D),
+    ctrl.Rule(roll['Pouco_Pos'] & vel_rot_x['Pos'], A_3S_2D),
+    ctrl.Rule(roll['Pouco_Neg'] & vel_rot_x['Neg'], A_2S_3D),
 ]
 
 # Categoria 4: Dois eixos (próximo da posição)
 rules_cat4 = [
-    ctrl.Rule(pitch['Pouco_Pos'] & vel_rot_y['Pos'] & roll['Pouco_Pos'] & vel_rot_x['Pos'], A_124_S_3_D),
-    ctrl.Rule(pitch['Pouco_Pos'] & vel_rot_y['Pos'] & roll['Pouco_Neg'] & vel_rot_x['Neg'], A_123_S_4_D),
-    ctrl.Rule(pitch['Pouco_Neg'] & vel_rot_y['Neg'] & roll['Pouco_Pos'] & vel_rot_x['Pos'], A_342_S_1_D),
-    ctrl.Rule(pitch['Pouco_Neg'] & vel_rot_y['Neg'] & roll['Pouco_Neg'] & vel_rot_x['Neg'], A_341_S_2_D),
+    ctrl.Rule(pitch['Pouco_Pos'] & vel_rot_y['Pos'] & roll['Pouco_Pos'] & vel_rot_x['Pos'], A_13S_24D),
+    ctrl.Rule(pitch['Pouco_Pos'] & vel_rot_y['Pos'] & roll['Pouco_Neg'] & vel_rot_x['Neg'], A_12S_34D),
+    ctrl.Rule(pitch['Pouco_Neg'] & vel_rot_y['Neg'] & roll['Pouco_Pos'] & vel_rot_x['Pos'], A_34S_12D),
+    ctrl.Rule(pitch['Pouco_Neg'] & vel_rot_y['Neg'] & roll['Pouco_Neg'] & vel_rot_x['Neg'], A_24S_13D),
 ]
 
 # Categoria 5: Dois eixos (misto - próximo e longe)
 rules_cat5 = [
-    ctrl.Rule(pitch['Pouco_Pos'] & vel_rot_y['Pos'] & roll['Muito_Pos'], A_124_S_3_D),
-    ctrl.Rule(pitch['Pouco_Pos'] & vel_rot_y['Pos'] & roll['Muito_Neg'], A_123_S_4_D),
-    ctrl.Rule(pitch['Pouco_Neg'] & vel_rot_y['Neg'] & roll['Muito_Pos'], A_342_S_1_D),
-    ctrl.Rule(pitch['Pouco_Neg'] & vel_rot_y['Neg'] & roll['Muito_Neg'], A_341_S_2_D),
+    ctrl.Rule(pitch['Pouco_Pos'] & vel_rot_y['Pos'] & roll['Muito_Pos'], A_13S_24D),
+    ctrl.Rule(pitch['Pouco_Pos'] & vel_rot_y['Pos'] & roll['Muito_Neg'], A_12S_34D),
+    ctrl.Rule(pitch['Pouco_Neg'] & vel_rot_y['Neg'] & roll['Muito_Pos'], A_34S_12D),
+    ctrl.Rule(pitch['Pouco_Neg'] & vel_rot_y['Neg'] & roll['Muito_Neg'], A_24S_13D),
 
-    ctrl.Rule(roll['Pouco_Pos'] & vel_rot_x['Pos'] & pitch['Muito_Pos'], A_124_S_3_D),
-    ctrl.Rule(roll['Pouco_Neg'] & vel_rot_x['Neg'] & pitch['Muito_Pos'], A_123_S_4_D),
-    ctrl.Rule(roll['Pouco_Pos'] & vel_rot_x['Pos'] & pitch['Muito_Neg'], A_342_S_1_D),
-    ctrl.Rule(roll['Pouco_Neg'] & vel_rot_x['Neg'] & pitch['Muito_Neg'], A_341_S_2_D),
+    ctrl.Rule(roll['Pouco_Pos'] & vel_rot_x['Pos'] & pitch['Muito_Pos'], A_13S_24D),
+    ctrl.Rule(roll['Pouco_Neg'] & vel_rot_x['Pos'] & pitch['Muito_Pos'], A_12S_34D),
+    ctrl.Rule(roll['Pouco_Pos'] & vel_rot_x['Neg'] & pitch['Muito_Neg'], A_34S_12D),
+    ctrl.Rule(roll['Pouco_Neg'] & vel_rot_x['Neg'] & pitch['Muito_Neg'], A_24S_13D),
 ]
 
 # Ação para a Zona Morta - Todos os pistões devem "manter" a posição (ação zero/próximo de zero)
-A_MANTER = (piston_fl['manter'], piston_fr['manter'], piston_bl['manter'], piston_br['manter'])
+A_MANTER = (piston_f['manter'], piston_l['manter'], piston_r['manter'], piston_b['manter'])
 
 # Categoria 6: Zona Morta (Dead Zone)
 rules_cat6 = [
@@ -153,8 +155,8 @@ def limpar_k_linhas(k: int):
 
 
 def get_action(value):
-    if (value > 45): return "⇑"
-    if (value < -45): return "⇓"
+    if (value > 15): return "⇑"
+    if (value < -15): return "⇓"
     return "⇔"
 
 # --- 5. Loop Principal de Execução ---
@@ -175,16 +177,16 @@ if __name__ == "__main__":
 
             output = stabilization_sim.output
 
-            fl = output.get('piston_fl', 0.0)
-            fr = output.get('piston_fr', 0.0)
-            bl = output.get('piston_bl', 0.0)
-            br = output.get('piston_br', 0.0)
+            f = output.get('piston_f', 0.0)
+            l = output.get('piston_l', 0.0)
+            r = output.get('piston_r', 0.0)
+            b = output.get('piston_b', 0.0)
 
             limpar_k_linhas(4)
             print(f"Entradas: Pitch={sensor_data['pitch']:>5.1f}°, Roll={sensor_data['roll']:>5.1f}°, VelY={sensor_data['ace_roll']:>5.1f}°/s, VelX={sensor_data['ace_pitch']:>5.1f}°/s")
-            print(f"Saídas (Ação): FL={fl:>6.2f} | FR={fr:>6.2f} | BL={bl:>6.2f} | BR={br:>6.2f}")
-            print(f"Frente_Esquerda: {get_action(fl)} | Frente_Direita: {get_action(fr)}")
-            print(f"Atras_Esquerda:  {get_action(bl)} | Atras_Direita:  {get_action(br)}")
+            print(f"Saídas (Ação): F={f:>6.2f} | L={l:>6.2f} | R={r:>6.2f} | B={b:>6.2f}")
+            print(f"Frente: {get_action(f)} | Esquerda: {get_action(l)}")
+            print(f"Direita: {get_action(r)} | Atras:  {get_action(b)}")
 
             time.sleep(.1)
 
