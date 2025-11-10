@@ -1,0 +1,29 @@
+variable,in/out,universe_possible,universe_recommended,set_name,set_range
+pitch,in,derived (angle),"[-90, 90] °","Muito_Pos","[15, 45] °"
+pitch,in,derived (angle),"[-90, 90] °","Pouco_Pos","[5, 15] °"
+pitch,in,derived (angle),"[-90, 90] °","zero","[-5 5] °"
+pitch,in,derived (angle),"[-90, 90] °","Pouco_Neg","[-15, -5] °"
+pitch,in,derived (angle),"[-90, 90] °","Muito_Neg","[-45, -15] °"
+roll,in,derived (angle),"[-90, 90] °","Muito_Pos","[15, 45] °"
+roll,in,derived (angle),"[-90, 90] °","Pouco_Pos","[5, 15] °"
+roll,in,derived (angle),"[-90, 90] °","zero","[-5, 5] °"
+roll,in,derived (angle),"[-90, 90] °","Pouco_Neg","[-15,-5] °"
+roll,in,derived (angle),"[-90, 90] °","Muito_Neg","[-45, -15] °"
+ace_pitch,in,"[-250, 250] °/s (sensor)","[-250, 250] °/s","pos","[50, 250] °/s"
+ace_pitch,in,"[-250, 250] °/s (sensor)","[-250, 250] °/s","neg","[-50, -250] °/s"
+ace_pitch,in,"[-250, 250] °/s (sensor)","[-250, 250] °/s","zero","[50, -50] °/s"
+ace_roll,in,"[-250, 250] °/s (sensor)","[-250, 250] °/s","pos","[50, 250] °/s"
+ace_roll,in,"[-250, 250] °/s (sensor)","[-250, 250] °/s","neg","[-50, -250] °/s"
+ace_roll,in,"[-250, 250] °/s (sensor)","[-250, 250] °/s","zero","[50, -50] °/s"
+p_fl,out,n/a,n/a,aumentar,n/a
+p_fl,out,n/a,n/a,parado,n/a
+p_fl,out,n/a,n/a,diminuir,n/a
+p_fr,out,n/a,n/a,aumentar,n/a
+p_fr,out,n/a,n/a,parado,n/a
+p_fr,out,n/a,n/a,diminuir,n/a
+p_br,out,n/a,n/a,aumentar,n/a
+p_br,out,n/a,n/a,parado,n/a
+p_br,out,n/a,n/a,diminuir,n/a
+p_bl,out,n/a,n/a,aumentar,n/a
+p_bl,out,n/a,n/a,parado,n/a
+p_bl,out,n/a,n/a,diminuir,n/a
